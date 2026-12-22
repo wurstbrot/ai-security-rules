@@ -16,7 +16,7 @@ Secure Session Management, Data Security and API Security.
 | `X-Frame-Options` | `SAMEORIGIN` (or CSP `frame-ancestors`) |
 | `Referrer-Policy` | `same-origin` |
 | `X-Content-Type-Options` | `nosniff` |
-| `Permissions-Policy` | Deny by default, e.g. `camera=(), microphone=(), geolocation=(), payment=(), usb=()`; grant only the features the UI actually uses, scoped to the origins that need them |
+| `Permissions-Policy` | Deny by default: set the **complete directive list** from "Permissions-Policy (complete directive list)" below with `()` for every directive; grant only the features the UI actually uses, scoped to the origins that need them. Every directive dropped or relaxed needs a documented functional justification |
 
 ## Conditional headers
 
@@ -34,6 +34,115 @@ Secure Session Management, Data Security and API Security.
   `Pragma: no-cache`, `Expires: -1`.
 - **Untrusted file downloads**: `Content-Disposition: attachment;
   filename=<sanitized>` and `X-Download-Options: noopen`.
+
+## Permissions-Policy (complete directive list)
+
+`Permissions-Policy` decides which browser features a document and the
+frames it embeds may use. The baseline is **deny everything, then grant
+per feature**: emit every directive below, each with the empty allowlist
+`()`, and open individual directives only for features the UI actually
+provides. Browsers ignore directive names they do not implement, so
+listing directives that are still proposed or experimental is harmless and
+keeps the policy effective when a browser ships the feature later.
+
+Allowlist values (W3C Permissions Policy): `()` denies the feature
+everywhere; `(self)` allows it for the application's own origin and
+same-origin frames; `("https://partner.example")` allows exactly the listed
+origins; `*` allows every origin, including cross-origin frames, and MUST
+NOT be generated.
+
+Directives, grouped by what they expose (names per the W3C feature
+registry and MDN, snapshot of December 2026; retired names such as
+`document-domain`, `window-placement` and `interest-cohort` are omitted):
+
+| Group | Directives |
+|---|---|
+| Sensors and hardware | `accelerometer`, `ambient-light-sensor`, `battery`, `bluetooth`, `compute-pressure`, `gamepad`, `gyroscope`, `haptics`, `hid`, `magnetometer`, `midi`, `serial`, `smart-card`, `usb`, `xr-spatial-tracking` |
+| Camera, microphone, screen and media | `camera`, `microphone`, `speaker-selection`, `display-capture`, `all-screens-capture`, `captured-surface-control`, `on-device-speech-recognition`, `encrypted-media`, `autoplay`, `picture-in-picture`, `fullscreen`, `mediasession`, `screen-wake-lock` |
+| Location and presence | `geolocation`, `idle-detection` |
+| Credentials and identity | `publickey-credentials-create`, `publickey-credentials-get`, `publickey-credentials-remote-client-data-json`, `identity-credentials-get`, `otp-credentials`, `digital-credentials-create`, `digital-credentials-get`, `autofill` |
+| Payment and commerce | `payment`, `monetization` |
+| Clipboard and sharing | `clipboard-read`, `clipboard-write`, `web-share` |
+| Network and script execution | `sync-xhr`, `sync-script`, `direct-sockets`, `local-network`, `loopback-network`, `local-network-access`, `deferred-fetch`, `deferred-fetch-minimal`, `cross-origin-isolated`, `execution-while-not-rendered`, `execution-while-out-of-viewport`, `unload`, `focus-without-user-activation`, `navigation-override`, `vertical-scroll` |
+| Storage, tracking and advertising | `storage-access`, `attribution-reporting`, `conversion-measurement`, `browsing-topics`, `join-ad-interest-group`, `run-ad-auction`, `private-state-token-issuance`, `private-state-token-redemption`, `trust-token-redemption` |
+| User-agent client hints | `ch-ua`, `ch-ua-mobile`, `ch-ua-platform` (low entropy), `ch-ua-arch`, `ch-ua-bitness`, `ch-ua-full-version`, `ch-ua-full-version-list`, `ch-ua-high-entropy-values`, `ch-ua-model`, `ch-ua-platform-version`, `ch-ua-wow64` (high entropy) |
+| On-device AI | `language-model`, `language-detector`, `translator`, `summarizer`, `writer`, `rewriter` |
+| Window, fonts and accessibility | `window-management`, `local-fonts`, `keyboard-map`, `aria-notify`, `manual-text`, `tools` |
+
+Baseline value to emit centrally (one line in the response; broken here
+for readability). Only the three low-entropy client hints stay at `(self)`
+because browsers send them anyway and same-origin code may rely on them:
+
+```
+Permissions-Policy:
+  accelerometer=(), ambient-light-sensor=(), battery=(), bluetooth=(),
+  compute-pressure=(), gamepad=(), gyroscope=(), haptics=(), hid=(),
+  magnetometer=(), midi=(), serial=(), smart-card=(), usb=(),
+  xr-spatial-tracking=(),
+  camera=(), microphone=(), speaker-selection=(), display-capture=(),
+  all-screens-capture=(), captured-surface-control=(),
+  on-device-speech-recognition=(), encrypted-media=(), autoplay=(),
+  picture-in-picture=(), fullscreen=(), mediasession=(),
+  screen-wake-lock=(),
+  geolocation=(), idle-detection=(),
+  publickey-credentials-create=(), publickey-credentials-get=(),
+  publickey-credentials-remote-client-data-json=(),
+  identity-credentials-get=(), otp-credentials=(),
+  digital-credentials-create=(), digital-credentials-get=(), autofill=(),
+  payment=(), monetization=(),
+  clipboard-read=(), clipboard-write=(), web-share=(),
+  sync-xhr=(), sync-script=(), direct-sockets=(), local-network=(),
+  loopback-network=(), local-network-access=(), deferred-fetch=(),
+  deferred-fetch-minimal=(), cross-origin-isolated=(),
+  execution-while-not-rendered=(), execution-while-out-of-viewport=(),
+  unload=(), focus-without-user-activation=(), navigation-override=(),
+  vertical-scroll=(),
+  storage-access=(), attribution-reporting=(), conversion-measurement=(),
+  browsing-topics=(), join-ad-interest-group=(), run-ad-auction=(),
+  private-state-token-issuance=(), private-state-token-redemption=(),
+  trust-token-redemption=(),
+  ch-ua=(self), ch-ua-mobile=(self), ch-ua-platform=(self),
+  ch-ua-arch=(), ch-ua-bitness=(), ch-ua-full-version=(),
+  ch-ua-full-version-list=(), ch-ua-high-entropy-values=(),
+  ch-ua-model=(), ch-ua-platform-version=(), ch-ua-wow64=(),
+  language-model=(), language-detector=(), translator=(), summarizer=(),
+  writer=(), rewriter=(),
+  window-management=(), local-fonts=(), keyboard-map=(), aria-notify=(),
+  manual-text=(), tools=()
+```
+
+Rules:
+
+- **Removing a directive from the list, or relaxing its allowlist from
+  `()` to `(self)` or to named origins, MUST be backed by a documented
+  functional justification**: which UI feature needs the capability, on
+  which origin, and why a narrower allowlist is not sufficient. Record
+  the justification with the security decisions of the project
+  (threat model or `docs/decisions/`) and flag the change for human
+  review. A directive is never dropped silently to make a feature or a
+  third-party widget work; "the library needs it" is not a justification
+  on its own.
+- Typical, still justification-bound grants: `fullscreen=(self)` and
+  `picture-in-picture=(self)` for media UIs; `clipboard-write=(self)` and
+  `web-share=(self)` for copy and share buttons; `publickey-credentials-get`
+  and `publickey-credentials-create` with `(self)` only when the
+  application itself performs WebAuthn - in the standard deployment the
+  IdP does, so the application keeps them denied; `sync-xhr=(self)` only
+  for documented legacy code that is scheduled for removal.
+- Third-party frames receive features only through an explicit `allow`
+  attribute naming the feature and the frame's origin, e.g.
+  `<iframe allow="payment 'src'">`. The header and the attribute are
+  combined with AND semantics: a frame can never gain a feature the
+  header denies, so the header stays the upper bound and the attribute is
+  the per-embed grant.
+- Set the header on every document response, including error pages and
+  static HTML, through the central mechanism; backend/API responses carry
+  it together with the strict CSP from the next section.
+- Do not generate the legacy `Feature-Policy` header or the
+  `interest-cohort` directive; browsers have retired them.
+- Review the directive list against the W3C feature registry whenever the
+  central header configuration is changed, and add new directives with
+  `()`; adding a denial needs no justification, only removing one does.
 
 ## Content-Security-Policy (distinguish backend and frontend)
 
@@ -337,6 +446,9 @@ Protocol versions, ciphers and key lengths come from BSI TR-02102
 - NIST SP 800-63B (Authentication and Authenticator Management, incl. phishing resistance and account recovery): https://pages.nist.gov/800-63-4/sp800-63b.html
 - W3C WebAppSec Device Bound Session Credentials (draft): https://w3c.github.io/webappsec-dbsc/
 - TSS-WEB - Technical Security Standard for Web Applications (CC BY 4.0, Secodis; requirements adapted and modified from controls B.3 Fileuploads/Downloads, B.5 Registration & Authentication, B.6 User Passwords, B.7 Session Management, B.10 Data Security, B.12 API Security, B.14 HTTP Header Security): https://tss-web.secodis.com/
+- W3C Permissions Policy (header syntax, allowlists, header/attribute combination): https://www.w3.org/TR/permissions-policy-1/
+- W3C Permissions Policy feature registry (standardized, proposed, experimental and retired directive names): https://github.com/w3c/webappsec-permissions-policy/blob/main/features.md
+- MDN Permissions-Policy header reference (directive list and allowlist values): https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/Permissions-Policy
 - OWASP Secure Headers Project: https://owasp.org/www-project-secure-headers/
 - OWASP HTML5 Security Cheat Sheet (Local Storage), Session Management, Authentication, Forgot Password, CSRF Prevention and Unvalidated Redirects Cheat Sheets: https://cheatsheetseries.owasp.org/
 - oauth2-proxy documentation: https://oauth2-proxy.github.io/oauth2-proxy/

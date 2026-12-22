@@ -1,13 +1,79 @@
-# secure-ai-rules
+# Reins - Coding Agent Guidance
 
-Secure coding rules for AI coding assistants (Claude Code, Cursor, GitHub
-Copilot, ...), implementing selected *Guidance* and *Verification* activities of the
+Guidance for AI coding agents (Claude Code, Cursor, GitHub Copilot, Codex,
+...) on how to work while they build software: in which order, with which
+recorded human approvals, and with which existing security requirements
+applied at which step. The ruleset implements selected *Guidance* and
+*Verification* activities of the
 [DSOMM Agentic AI dimension](https://github.com/devsecopsmaturitymodel/DevSecOps-MaturityModel/blob/a87320ebc358ffc12e9bbde88ff31356f460747f/src/assets/YAML/default/model.yaml).
 
-The goal: when an AI assistant generates code in your projects, it follows an
-organization-wide secure-coding baseline, loads technology-specific rules at
-the right development step, and never starts implementing before a threat
-model exists.
+The name: a harness is what lets a horse pull, and the reins are how the
+rider guides it. A coding agent runs inside a harness too, the tooling
+around the model that gives it files, commands and hooks. Reins does not
+replace that harness. It guides the agent working in it. Nor does it
+define new security requirements, because established sources already
+exist. It selects them, condenses them per technology and sequences them
+for the agent, so that an assistant generating code in your project
+
+- follows an organization-wide secure-coding baseline,
+- works in a fixed order - specification with acceptance criteria, threat
+  model, implementation plan, then implementation - and does not start
+  implementing before the first three carry a recorded human approval,
+- loads the rules for the current step and stack on demand instead of one
+  large static prompt, and
+- leaves an auditable record: the approval metadata on each artifact states
+  what was approved, by whom and when.
+
+The ruleset has three parts:
+
+- **Selected requirements**: a baseline (`general.md`) plus topic, language
+  and framework files (web, authorization, cryptography, supply chain, IaC,
+  Python, Java, JavaScript, Spring Boot, Flask, React, Angular, Docker,
+  Terraform, ...). Each file condenses established, openly licensed
+  sources (OWASP Cheat Sheets, OWASP ASVS, DSOMM, TSS-WEB, OpenSSF) and
+  keeps their attribution. The files are loaded step by step through `AGENTS.md`,
+  so not everything sits in the model context at once.
+- **Workflow and approval gates**: the agent is instructed not to implement
+  before an approved specification, threat model and plan cover the target.
+  Optional reference hooks for Claude Code add the matching phase and stack
+  rules to the context, block writes to implementation files until the
+  approved artifacts cover them, and check the rule files for tampering.
+  They are a local convenience, not a security boundary; authoritative
+  enforcement belongs in protected branches and CODEOWNERS.
+- **Verification expectations**: the agent must run the project's existing
+  checks (tests, linters, type checkers, SAST) without weakening or
+  bypassing them, write negative security tests, and hand its changes over
+  for independent human review.
+
+## Scope
+
+In scope is preventive guidance on how an agent works while it creates or
+changes software, in a form that leaves an auditable record. These topics
+are out of scope and belong to other projects, which the rules reference
+instead of duplicating:
+
+- **Reviewing, testing or auditing the resulting software** - agent-driven
+  code review, security audits and finding templates: OWASP Secure Agent
+  Playbook. The guidance here applies before and during implementation;
+  the Playbook's plays apply after it.
+- **Threat modeling technique** - how to analyse threats: OWASP Secure
+  Agent Playbook and OWASP AI Exchange. This ruleset requires an approved
+  threat model as input and defines what the artifact contains and who
+  approves it (`threat-modeling.md`).
+- **Securing AI systems themselves** - threats and controls for LLMs,
+  agents and MCP servers, prompt-injection testing: OWASP AI Exchange and
+  the Secure Agent Playbook.
+- **Maturity activities and their definitions**: OWASP DSOMM. This ruleset
+  implements selected Agentic AI activities (see below).
+- **Vulnerability taxonomies and requirement catalogues** (Top 10 lists,
+  ASVS): the owning OWASP projects. They are mapping targets and sources,
+  not restated here.
+- **SBOM, artifact signing, secret scanning, SAST tooling**: dedicated
+  tools and projects. The rules tell the agent to use and respect them,
+  but do not define them.
+
+The guidance is not a guarantee of secure output; see the disclaimer
+below.
 
 ## Usage in a project
 
