@@ -13,11 +13,12 @@ to embedded frames or available to injected script.
 
 ## Decision
 
-- `web.md` gets a dedicated section "Permissions-Policy (complete
-  directive list)" with every directive from the W3C feature registry and
-  MDN (standardized, proposed and experimental; retired names omitted),
-  grouped by the capability they expose, plus a ready-to-emit baseline
-  value in which every directive is denied with `()`.
+- `web.md` gets a dedicated section "Permissions-Policy (baseline
+  value)" with a ready-to-emit header value that denies every directive
+  from the W3C feature registry and MDN (standardized, proposed and
+  experimental; retired names omitted) with `()`. The section lists the
+  value and the rules only; explanatory prose was dropped on 2026-12-22
+  to keep the rule file short.
 - Exception in the baseline: the three low-entropy user-agent client
   hints (`ch-ua`, `ch-ua-mobile`, `ch-ua-platform`) stay at `(self)`
   because browsers send them by default and same-origin code may rely on
