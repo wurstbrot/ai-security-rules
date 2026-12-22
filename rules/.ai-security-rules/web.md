@@ -16,7 +16,7 @@ Secure Session Management, Data Security and API Security.
 | `X-Frame-Options` | `SAMEORIGIN` (or CSP `frame-ancestors`) |
 | `Referrer-Policy` | `same-origin` |
 | `X-Content-Type-Options` | `nosniff` |
-| `Permissions-Policy` | Deny by default, e.g. `camera=(), microphone=(), geolocation=(), payment=(), usb=()`; grant only the features the UI actually uses, scoped to the origins that need them |
+| `Permissions-Policy` | The baseline value from "Permissions-Policy (baseline value)" below; relax a directive only with a documented justification |
 
 ## Conditional headers
 
@@ -34,6 +34,69 @@ Secure Session Management, Data Security and API Security.
   `Pragma: no-cache`, `Expires: -1`.
 - **Untrusted file downloads**: `Content-Disposition: attachment;
   filename=<sanitized>` and `X-Download-Options: noopen`.
+
+## Permissions-Policy (baseline value)
+
+Emit this on every document response (one header line; wrapped here).
+Every directive is denied with `()`; only the low-entropy client hints
+stay at `(self)`. Directive names per the W3C feature registry and MDN,
+December 2026; browsers ignore names they do not implement.
+
+```
+Permissions-Policy:
+  accelerometer=(), ambient-light-sensor=(), battery=(), bluetooth=(),
+  compute-pressure=(), gamepad=(), gyroscope=(), haptics=(), hid=(),
+  magnetometer=(), midi=(), serial=(), smart-card=(), usb=(),
+  xr-spatial-tracking=(),
+  camera=(), microphone=(), speaker-selection=(), display-capture=(),
+  all-screens-capture=(), captured-surface-control=(),
+  on-device-speech-recognition=(), encrypted-media=(), autoplay=(),
+  picture-in-picture=(), fullscreen=(), mediasession=(),
+  screen-wake-lock=(),
+  geolocation=(), idle-detection=(),
+  publickey-credentials-create=(), publickey-credentials-get=(),
+  publickey-credentials-remote-client-data-json=(),
+  identity-credentials-get=(), otp-credentials=(),
+  digital-credentials-create=(), digital-credentials-get=(), autofill=(),
+  payment=(), monetization=(),
+  clipboard-read=(), clipboard-write=(), web-share=(),
+  sync-xhr=(), sync-script=(), direct-sockets=(), local-network=(),
+  loopback-network=(), local-network-access=(), deferred-fetch=(),
+  deferred-fetch-minimal=(), cross-origin-isolated=(),
+  execution-while-not-rendered=(), execution-while-out-of-viewport=(),
+  unload=(), focus-without-user-activation=(), navigation-override=(),
+  vertical-scroll=(),
+  storage-access=(), attribution-reporting=(), conversion-measurement=(),
+  browsing-topics=(), join-ad-interest-group=(), run-ad-auction=(),
+  private-state-token-issuance=(), private-state-token-redemption=(),
+  trust-token-redemption=(),
+  ch-ua=(self), ch-ua-mobile=(self), ch-ua-platform=(self),
+  ch-ua-arch=(), ch-ua-bitness=(), ch-ua-full-version=(),
+  ch-ua-full-version-list=(), ch-ua-high-entropy-values=(),
+  ch-ua-model=(), ch-ua-platform-version=(), ch-ua-wow64=(),
+  language-model=(), language-detector=(), translator=(), summarizer=(),
+  writer=(), rewriter=(),
+  window-management=(), local-fonts=(), keyboard-map=(), aria-notify=(),
+  manual-text=(), tools=()
+```
+
+- Allowlists: `()` deny, `(self)` own origin, `("https://origin")` named
+  origins. `*` MUST NOT be generated.
+- Removing a directive or relaxing it from `()` MUST have a documented
+  functional justification (feature, origin, why nothing narrower works),
+  recorded with the project's security decisions and flagged for human
+  review. "The library needs it" is not a justification. Adding a denial
+  needs none.
+- Typical justified grants: `fullscreen`, `picture-in-picture`,
+  `clipboard-write`, `web-share` at `(self)`; `publickey-credentials-*`
+  only when the application itself does WebAuthn (normally the IdP does);
+  `sync-xhr=(self)` only for legacy code scheduled for removal.
+- Third-party frames get features only via an explicit `allow` attribute
+  (`<iframe allow="payment 'src'">`); header and attribute combine with
+  AND, so the header stays the upper bound.
+- Do not emit `Feature-Policy` or `interest-cohort`; both are retired.
+- Re-check the registry whenever the central header config changes and
+  add new directives with `()`.
 
 ## Content-Security-Policy (distinguish backend and frontend)
 
@@ -337,6 +400,9 @@ Protocol versions, ciphers and key lengths come from BSI TR-02102
 - NIST SP 800-63B (Authentication and Authenticator Management, incl. phishing resistance and account recovery): https://pages.nist.gov/800-63-4/sp800-63b.html
 - W3C WebAppSec Device Bound Session Credentials (draft): https://w3c.github.io/webappsec-dbsc/
 - TSS-WEB - Technical Security Standard for Web Applications (CC BY 4.0, Secodis; requirements adapted and modified from controls B.3 Fileuploads/Downloads, B.5 Registration & Authentication, B.6 User Passwords, B.7 Session Management, B.10 Data Security, B.12 API Security, B.14 HTTP Header Security): https://tss-web.secodis.com/
+- W3C Permissions Policy (header syntax, allowlists, header/attribute combination): https://www.w3.org/TR/permissions-policy-1/
+- W3C Permissions Policy feature registry (standardized, proposed, experimental and retired directive names): https://github.com/w3c/webappsec-permissions-policy/blob/main/features.md
+- MDN Permissions-Policy header reference (directive list and allowlist values): https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/Permissions-Policy
 - OWASP Secure Headers Project: https://owasp.org/www-project-secure-headers/
 - OWASP HTML5 Security Cheat Sheet (Local Storage), Session Management, Authentication, Forgot Password, CSRF Prevention and Unvalidated Redirects Cheat Sheets: https://cheatsheetseries.owasp.org/
 - oauth2-proxy documentation: https://oauth2-proxy.github.io/oauth2-proxy/
