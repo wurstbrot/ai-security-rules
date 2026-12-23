@@ -5,14 +5,14 @@ hashing, signatures, key exchange, TLS configuration, randomness).
 
 ## Authoritative reference: BSI
 
-- All cryptographic algorithms, modes, key lengths and protocol
+- [oah-CRYPTO-001] All cryptographic algorithms, modes, key lengths and protocol
   configurations used in the implementation phase **must be taken from the
   BSI Technical Guideline TR-02102** ("Cryptographic Mechanisms:
   Recommendations and Key Lengths", parts 1-4).
-- **If a cipher or mechanism is not allowed/recommended by BSI, do not use it
+- [oah-CRYPTO-002] **If a cipher or mechanism is not allowed/recommended by BSI, do not use it
   silently: stop and ask the user** for an explicit decision, and document
   the outcome (including justification) in the repository.
-- BSI updates TR-02102 regularly; when in doubt about a mechanism, check the
+- [oah-CRYPTO-003] BSI updates TR-02102 regularly; when in doubt about a mechanism, check the
   current edition instead of relying on memorized values.
 
 ## Non-authoritative orientation
@@ -28,25 +28,25 @@ interoperability decision documents containment and migration.
 
 ## Implementation rules
 
-- Use the platform's evaluated high-level crypto libraries (Java JCA,
+- [oah-CRYPTO-004] Use the platform's evaluated high-level crypto libraries (Java JCA,
   `node:crypto`/WebCrypto, Python `cryptography`); never implement primitives
   or protocols yourself.
-- Use cryptographically secure randomness only: `SecureRandom` (Java),
+- [oah-CRYPTO-005] Use cryptographically secure randomness only: `SecureRandom` (Java),
   `crypto.randomBytes`/WebCrypto (JS), `secrets` (Python). Never `Math.random`
   or `java.util.Random` for anything security-relevant.
-- Generate fresh, unpredictable IVs/nonces as the mode requires; never reuse
+- [oah-CRYPTO-006] Generate fresh, unpredictable IVs/nonces as the mode requires; never reuse
   a nonce with the same key (especially GCM).
-- Keys come from a secret manager/KMS, never from source code.
-- Prefer keys that are generated and held inside a KMS/HSM (on clients: the
+- [oah-CRYPTO-007] Keys come from a secret manager/KMS, never from source code.
+- [oah-CRYPTO-008] Prefer keys that are generated and held inside a KMS/HSM (on clients: the
   platform keystore or secure element) and marked non-exportable: the
   application asks the service to sign, decrypt or unwrap and never receives
   the private key material. Where an exported key is unavoidable, record why
   and how it is protected in the threat model.
-- Rotation is automated, not manual: period, procedure and the
+- [oah-CRYPTO-009] Rotation is automated, not manual: period, procedure and the
   overlap/re-encryption strategy are defined in the threat model and run by
   tooling (KMS key rotation, cert-manager, the mesh CA). Design key
   identifiers (`kid`, key versions) so a rotation needs no code change.
-- Use constant-time comparison for secrets (MACs, tokens, hashes).
+- [oah-CRYPTO-010] Use constant-time comparison for secrets (MACs, tokens, hashes).
 
 # Sources
 - BSI TR-02102 Cryptographic Mechanisms: Recommendations and Key Lengths (parts 1-4): https://www.bsi.bund.de/EN/Themen/Unternehmen-und-Organisationen/Standards-und-Zertifizierung/Technische-Richtlinien/TR-nach-Thema-sortiert/tr02102/tr02102_node.html

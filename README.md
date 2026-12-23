@@ -1,4 +1,4 @@
-# Reins - Coding Agent Guidance
+# OWASP Agent Harness
 
 Guidance for AI coding agents (Claude Code, Cursor, GitHub Copilot, Codex,
 ...) on how to work while they build software: in which order, with which
@@ -7,12 +7,12 @@ applied at which step. The ruleset implements selected *Guidance* and
 *Verification* activities of the
 [DSOMM Agentic AI dimension](https://github.com/devsecopsmaturitymodel/DevSecOps-MaturityModel/blob/a87320ebc358ffc12e9bbde88ff31356f460747f/src/assets/YAML/default/model.yaml).
 
-The name: a harness is what lets a horse pull, and the reins are how the
-rider guides it. A coding agent runs inside a harness too, the tooling
-around the model that gives it files, commands and hooks. Reins does not
-replace that harness. It guides the agent working in it. Nor does it
-define new security requirements, because established sources already
-exist. It selects them, condenses them per technology and sequences them
+The name: a coding agent runs inside a harness, the tooling around the
+model that gives it files, commands and hooks. OWASP Agent Harness is the
+security layer strapped onto that harness: the rules the agent follows, the
+order in which it works, the approvals it needs and the hooks that check it.
+It does not replace the agent's own harness. Nor does it define new
+security requirements, because established sources already exist. It selects them, condenses them per technology and sequences them
 for the agent, so that an assistant generating code in your project
 
 - follows an organization-wide secure-coding baseline,
@@ -78,8 +78,8 @@ below.
 ## Usage in a project
 
 The distributable ruleset lives in the `rules/` folder. Copy the contents
-of `rules/` (`AGENTS.md`, `CLAUDE.md`, `.ai-security-rules/`, `.claude/`,
-`.security-rule-manifest.json`) into the project root (or add this
+of `rules/` (`AGENTS.md`, `CLAUDE.md`, `.ai-security-rules/` including
+`catalog.json`, `.claude/`, `.security-rule-manifest.json`) into the project root (or add this
 repository as a git submodule and reference `rules/` from the project's
 instruction file). Tools that read `CLAUDE.md`/`AGENTS.md` pick up the
 baseline automatically; the framework-specific and phase-specific rules are
@@ -99,9 +99,11 @@ instruction file (e.g. `.github/copilot-instructions.md`,
 Defense in depth: `rules/.claude/settings.json` ships three local controls
 for Claude:
 
-- A `UserPromptSubmit` hook loads fixed phase rules and stack rules recognized
-  in the prompt into the model context. Unknown phases add no context; the
-  normal `AGENTS.md` mapping remains the fallback.
+- A `UserPromptSubmit` hook loads the phase rules and the stack rules whose
+  catalog triggers appear in the prompt into the model context, together
+  with the files those rules `require`. Unknown phases add no context; the
+  normal `AGENTS.md` mapping remains the fallback. A missing or malformed
+  catalog makes the hook fail closed.
 - A `PreToolUse` hook permits implementation targets only when structurally
   complete, approved specification, threat model and plan artifacts all contain
   a matching repository-relative `Applies-to` pattern.
@@ -151,10 +153,62 @@ The metadata preamble must also contain non-empty `Approved-by:` and
 `Approved-at:` fields. The status represents a documented human decision, not
 merely file creation.
 
+## Rule identifiers and catalog
+
+Every rule bullet starts with a stable identifier such as
+`[oah-WEB-012]`. Rewording keeps the identifier; removing a rule retires
+it in `rules/.ai-security-rules/catalog.json`, so a retired number is never
+reused. Tests, decision records and organization overlays refer to rules by
+identifier; an overlay may add rules or narrow a rule it names, never relax
+one.
+
+`catalog.json` is the single machine-readable description of the rule
+files: the baseline identifier, the always-loaded core, the phase lists,
+and for every module the work it applies to, its prompt triggers and the
+files it requires. The Claude hook reads it; `tools/check_rules.py` keeps
+it consistent with the Markdown files and `AGENTS.md`.
+
+## Verifying your copy
+
+- **Integrity**: run the drift check from the project root; it reports
+  missing, modified and unexpected protected files against the manifest.
+
+  ```shell
+  CLAUDE_PROJECT_DIR="$PWD" python3 .claude/hooks/verify-security-drift.py
+  ```
+
+- **Loading**: in a fresh session send `oah?`. The agent answers from
+  context with the baseline identifier (currently `oah-0.2.0`), the path
+  its instructions came from and the rule files in context, marking unknown
+  state as unknown. The expected identifier stays out of the question. A
+  file on disk proves nothing about what the client loaded;
+  `docs/client-verification.md` records the per-client checks.
+
+Always-loaded context (`AGENTS.md`, `CLAUDE.md`, `general.md`), as printed
+by `tools/check_rules.py`:
+
+| File | Bytes |
+|---|---|
+| `AGENTS.md` | about 4,400 |
+| `general.md` | about 12,200 |
+| total | about 16,600 (budget 20,480) |
+
+Everything else loads on demand through the catalog.
+
+## Behavioural evaluations
+
+`evals/` holds a two-arm harness that runs prompts against an agent with
+and without the ruleset and counts rule violations with deterministic
+checks (`evals/README.md`). Five cases exist; none has a recorded model run
+yet (`evals/EVIDENCE.md`). The regression tests show that the hooks work;
+only the evals can show whether the rules change agent behaviour, and even
+then only as stochastic evidence.
+
 ## Development
 
-Maintainer tasks - running the hook regression tests and refreshing the
-security-rule integrity baseline - are documented in `DEVELOPER.md`.
+Maintainer tasks - running the hook regression tests, the structural check
+and the evals, and refreshing the security-rule integrity baseline - are
+documented in `DEVELOPER.md`.
 
 ## DSOMM activities covered
 
@@ -217,6 +271,10 @@ subject to human review.
 
 - DSOMM Agentic AI dimension: https://github.com/devsecopsmaturitymodel/DevSecOps-MaturityModel/blob/a87320ebc358ffc12e9bbde88ff31356f460747f/src/assets/YAML/default/model.yaml
 - OpenSSF Security-Focused Guide for AI Code Assistant Instructions: https://best.openssf.org/Security-Focused-Guide-for-AI-Code-Assistant-Instructions.html
+- AI Secure Coding Baseline (appsec-foundry/aiscb, CC BY 4.0; operating-mode,
+  confirmation, credential-initialisation and reporting rules adapted and
+  reworded, see the `Sources` sections of `general.md` and `verification.md`):
+  https://github.com/appsec-foundry/aiscb
 - Per-file sources are listed in each rule file's `Sources` section, including
   the license and modification note for adapted third-party material.
 

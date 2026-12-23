@@ -9,12 +9,12 @@ access decision:
 
     decision = policy(subject attributes, resource attributes, action, context)
 
-- **Subject**: e.g. `user.id`, `user.tenant_id`, `user.department`,
+- [oah-AUTHZ-001] **Subject**: e.g. `user.id`, `user.tenant_id`, `user.department`,
   `user.clearance`, `user.roles` (a role is ONE attribute among others)
-- **Resource**: e.g. `resource.owner_id`, `resource.tenant_id`,
+- [oah-AUTHZ-002] **Resource**: e.g. `resource.owner_id`, `resource.tenant_id`,
   `resource.status`, `resource.classification`
-- **Action**: read / create / update / delete / list / export / approve ...
-- **Context**: e.g. time window, request origin, MFA level, approval state
+- [oah-AUTHZ-003] **Action**: read / create / update / delete / list / export / approve ...
+- [oah-AUTHZ-004] **Context**: e.g. time window, request origin, MFA level, approval state
 
 Forbidden shortcuts: authentication ("user is logged in") is NOT
 authorization; a bare role check (`user.role == "admin"`) is NOT a policy -
@@ -61,18 +61,18 @@ condition? -> STOP-AND-ASK.
 
 ## Implementation requirements
 
-- Handlers only call `authorize(subject, action, resource, context)`; the
+- [oah-AUTHZ-005] Handlers only call `authorize(subject, action, resource, context)`; the
   decision logic lives in OPA/Rego (`.ai-security-rules/opa.md`).
-- Attributes from trusted sources only: subject from the verified
+- [oah-AUTHZ-006] Attributes from trusted sources only: subject from the verified
   session/token, resource from the datastore - never from client input.
   Never mass-assign authorization-relevant fields (owner_id, tenant_id,
   roles, status, classification) from requests.
-- Attribute-scoped queries at the data layer (tenant filter, row-level
+- [oah-AUTHZ-007] Attribute-scoped queries at the data layer (tenant filter, row-level
   security) - including list endpoints; never raw `find(id)` on
   client-supplied IDs (IDOR).
-- Fail closed: a route without a registered policy is rejected; register the
+- [oah-AUTHZ-008] Fail closed: a route without a registered policy is rejected; register the
   policy in the same change that adds the route.
-- Any protected endpoint, helper route or query not in the spec -> STOP-AND-ASK
+- [oah-AUTHZ-009] Any protected endpoint, helper route or query not in the spec -> STOP-AND-ASK
   applies to it as well. Health/readiness endpoints and intentionally public
   resources still need an explicit classification, but not a fabricated ABAC
   policy.
@@ -87,7 +87,7 @@ other required attributes -> denied; list endpoints return ONLY records
 matching the subject's attributes. Happy-path tests alone do not complete
 the task.
 
-## References
+# Sources
 
 - OWASP Top 10 2021 A01 Broken Access Control; OWASP Authorization Cheat Sheet
 - OWASP ASVS 5.0, chapter Access Control

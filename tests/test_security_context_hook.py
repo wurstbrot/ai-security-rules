@@ -5,6 +5,7 @@ import os
 from pathlib import Path
 import subprocess
 import sys
+import tempfile
 import unittest
 
 
@@ -28,6 +29,70 @@ class SecurityContextHookTest(unittest.TestCase):
             check=False,
             env=environment,
         )
+
+    def run_hook_in(self, project: Path, prompt: str) -> subprocess.CompletedProcess[str]:
+        environment = os.environ.copy()
+        environment["CLAUDE_PROJECT_DIR"] = str(project)
+        return subprocess.run(
+            [sys.executable, str(HOOK)],
+            input=json.dumps({"prompt": prompt}),
+            text=True,
+            capture_output=True,
+            check=False,
+            env=environment,
+        )
+
+    def minimal_project(self, catalog: object | None) -> Path:
+        project = Path(tempfile.mkdtemp()).resolve()
+        rules = project / ".ai-security-rules"
+        rules.mkdir()
+        (rules / "general.md").write_text("# General\n", encoding="utf-8")
+        if catalog is not None:
+            (rules / "catalog.json").write_text(
+                json.dumps(catalog), encoding="utf-8"
+            )
+        return project
+
+    def test_missing_catalog_fails_closed(self) -> None:
+        project = self.minimal_project(None)
+        hook_run = self.run_hook_in(project, "implement the login")
+        self.assertEqual(hook_run.returncode, 2)
+        self.assertIn("invalid-catalog", hook_run.stderr)
+
+    def test_catalog_path_outside_rules_fails_closed(self) -> None:
+        catalog = {
+            "schema": 1,
+            "baseline_id": "oah-test",
+            "core": {"path": ".ai-security-rules/general.md", "topic": "GEN", "max_bytes": 1000},
+            "phases": {"implement": ["../outside.md"]},
+            "modules": {},
+            "retired_rule_ids": [],
+        }
+        project = self.minimal_project(catalog)
+        hook_run = self.run_hook_in(project, "implement the login")
+        self.assertEqual(hook_run.returncode, 2)
+        self.assertIn("invalid-catalog", hook_run.stderr)
+
+    def test_malformed_catalog_fails_closed(self) -> None:
+        project = self.minimal_project({"schema": 1, "modules": []})
+        hook_run = self.run_hook_in(project, "implement the login")
+        self.assertEqual(hook_run.returncode, 2)
+        self.assertIn("invalid-catalog", hook_run.stderr)
+
+    def test_requires_pulls_dependencies_transitively(self) -> None:
+        hook_run = self.run_hook({"prompt": "implement the Flask endpoint"})
+        self.assertEqual(hook_run.returncode, 0)
+        context = json.loads(hook_run.stdout)["hookSpecificOutput"]["additionalContext"]
+        self.assertIn(LOADED.format(".ai-security-rules/frameworks/flask.md"), context)
+        self.assertIn(LOADED.format(".ai-security-rules/languages/python.md"), context)
+        self.assertIn(LOADED.format(".ai-security-rules/web.md"), context)
+        self.assertNotIn(LOADED.format(".ai-security-rules/languages/java.md"), context)
+
+    def test_each_rule_is_loaded_once(self) -> None:
+        hook_run = self.run_hook({"prompt": "implement the Docker build for the kubernetes pipeline"})
+        self.assertEqual(hook_run.returncode, 0)
+        context = json.loads(hook_run.stdout)["hookSpecificOutput"]["additionalContext"]
+        self.assertEqual(context.count(LOADED.format(".ai-security-rules/iac.md")), 1)
 
     def test_implementation_loads_baseline_and_detected_stack(self) -> None:
         hook_run = self.run_hook({"prompt": "/speckit.implement Spring Boot endpoint"})

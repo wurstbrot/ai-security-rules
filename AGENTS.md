@@ -1,6 +1,6 @@
 # Ruleset Authoring Rules
 
-This repository authors the Reins (Coding Agent Guidance) content. The distributable
+This repository authors the OWASP Agent Harness content. The distributable
 ruleset lives in `rules/`; consuming projects copy the contents of
 `rules/` into their project root. The phase gate (approved
 specification, threat model and plan) ships with `rules/` and applies

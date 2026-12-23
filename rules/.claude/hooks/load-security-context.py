@@ -1,5 +1,10 @@
 #!/usr/bin/env python3
-"""Inject fixed, phase-appropriate security rules into Claude context."""
+"""Inject phase- and stack-appropriate security rules into Claude context.
+
+Which rule files exist, which phase loads them and which prompt terms select
+them is described once, in ``.ai-security-rules/catalog.json``. This hook
+reads that catalog and fails closed when it is missing or malformed.
+"""
 
 import json
 import os
@@ -10,43 +15,10 @@ from pathlib import Path
 
 MAX_PROMPT_LENGTH = 32_768
 MAX_CONTEXT_LENGTH = 256_000
-
-PHASE_RULES = {
-    "specify": (
-        ".ai-security-rules/threat-modeling.md",
-        ".ai-security-rules/architecture.md",
-        ".ai-security-rules/authorization.md",
-    ),
-    "plan": (
-        ".ai-security-rules/threat-modeling.md",
-        ".ai-security-rules/architecture.md",
-        ".ai-security-rules/authorization.md",
-    ),
-    "implement": (
-        ".ai-security-rules/general.md",
-        ".ai-security-rules/authorization.md",
-        ".ai-security-rules/opa.md",
-    ),
-    "review": (".ai-security-rules/verification.md",),
-}
-
-STACK_RULES = {
-    ".ai-security-rules/languages/python.md": ("python", "flask"),
-    ".ai-security-rules/languages/javascript.md": (
-        "javascript", "typescript", "node.js", "nodejs", "angular", "react", "reactjs"
-    ),
-    ".ai-security-rules/languages/java.md": ("java", "spring boot", "spring-boot"),
-    ".ai-security-rules/frameworks/flask.md": ("flask",),
-    ".ai-security-rules/frameworks/angular.md": ("angular",),
-    ".ai-security-rules/frameworks/reactjs.md": ("react", "reactjs"),
-    ".ai-security-rules/frameworks/spring-boot.md": ("spring boot", "spring-boot"),
-    ".ai-security-rules/frameworks/terraform.md": ("terraform",),
-    ".ai-security-rules/frameworks/docker.md": ("docker", "dockerfile", "compose"),
-    ".ai-security-rules/iac.md": ("kubernetes", "helm", "iac", "pipeline", "ci/cd"),
-    ".ai-security-rules/web.md": ("http", "endpoint", "browser", "cookie", "web ui"),
-    ".ai-security-rules/cryptography.md": ("crypto", "encryption", "cipher", "hashing"),
-    ".ai-security-rules/supply-chain.md": ("dependency", "package", "container image"),
-}
+MAX_CATALOG_LENGTH = 262_144
+CATALOG_PATH = ".ai-security-rules/catalog.json"
+RULES_PREFIX = ".ai-security-rules/"
+MAX_REQUIRES_DEPTH = 8
 
 
 def fail(reason: str) -> "NoReturn":
@@ -90,12 +62,73 @@ def detect_phase(prompt: str) -> str | None:
     return None
 
 
-def selected_rules(prompt: str, phase: str) -> list[str]:
-    selected = list(PHASE_RULES[phase])
+def valid_rule_path(value: object) -> bool:
+    """A rule path is a relative POSIX path inside the rules directory."""
+    if not isinstance(value, str) or not value.startswith(RULES_PREFIX):
+        return False
+    parts = value.split("/")
+    return all(part and part not in (".", "..") for part in parts) and value.endswith(".md")
+
+
+def string_list(value: object) -> bool:
+    return isinstance(value, list) and all(isinstance(item, str) and item for item in value)
+
+
+def load_catalog(root: Path) -> dict:
+    """Read and validate the catalog; any defect fails closed."""
+    try:
+        target = (root / CATALOG_PATH).resolve(strict=True)
+        target.relative_to(root)
+        raw = target.read_bytes()
+    except (OSError, ValueError):
+        fail("invalid-catalog")
+    if len(raw) > MAX_CATALOG_LENGTH:
+        fail("invalid-catalog")
+    try:
+        catalog = json.loads(raw.decode("utf-8"))
+    except (UnicodeDecodeError, json.JSONDecodeError):
+        fail("invalid-catalog")
+    if not isinstance(catalog, dict) or catalog.get("schema") != 1:
+        fail("invalid-catalog")
+    phases = catalog.get("phases")
+    modules = catalog.get("modules")
+    if not isinstance(phases, dict) or not isinstance(modules, dict):
+        fail("invalid-catalog")
+    for phase, paths in phases.items():
+        if not isinstance(phase, str) or not isinstance(paths, list):
+            fail("invalid-catalog")
+        if not all(valid_rule_path(path) for path in paths):
+            fail("invalid-catalog")
+    for path, entry in modules.items():
+        if not valid_rule_path(path) or not isinstance(entry, dict):
+            fail("invalid-catalog")
+        if not string_list(entry.get("triggers", [])) or not string_list(entry.get("requires", [])):
+            fail("invalid-catalog")
+        if not all(valid_rule_path(required) for required in entry.get("requires", [])):
+            fail("invalid-catalog")
+    return catalog
+
+
+def selected_rules(prompt: str, phase: str, catalog: dict) -> list[str]:
+    """Phase rules first, then modules whose triggers the prompt mentions,
+    then their declared dependencies. Each path appears once."""
+    selected: list[str] = []
+
+    def add(path: str, depth: int) -> None:
+        if path in selected:
+            return
+        selected.append(path)
+        if depth >= MAX_REQUIRES_DEPTH:
+            return
+        for required in catalog["modules"].get(path, {}).get("requires", []):
+            add(required, depth + 1)
+
+    for path in catalog["phases"].get(phase, []):
+        add(path, 0)
     lowered = prompt.casefold()
-    for rule, terms in STACK_RULES.items():
-        if any(mentions(term, lowered) for term in terms) and rule not in selected:
-            selected.append(rule)
+    for path, entry in catalog["modules"].items():
+        if any(mentions(term, lowered) for term in entry.get("triggers", [])):
+            add(path, 0)
     return selected
 
 
@@ -131,7 +164,8 @@ root_value = os.environ.get("CLAUDE_PROJECT_DIR")
 if not root_value:
     fail("missing-project-root")
 root = Path(root_value).resolve(strict=True)
-context = load_context(root, selected_rules(prompt, phase))
+catalog = load_catalog(root)
+context = load_context(root, selected_rules(prompt, phase, catalog))
 json.dump(
     {
         "hookSpecificOutput": {
