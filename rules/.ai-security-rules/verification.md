@@ -105,4 +105,4 @@ restate or improvise them here.
 - DSOMM Agentic AI dimension, Verification activities ("Self-verification of AI generated changes", "Validation of AI-suggested dependencies", "No verification bypass for AI generated code", "Human review of AI generated plans/specifications/code"): https://github.com/devsecopsmaturitymodel/DevSecOps-MaturityModel/blob/a87320ebc358ffc12e9bbde88ff31356f460747f/src/assets/YAML/default/model.yaml
 - OpenSSF Scorecard: https://scorecard.dev/
 - OWASP AISVS Appendix C - AI for Code Generation: https://github.com/OWASP/AISVS/blob/main/1.0/en/0x92-Appendix-C_AI_for_Code_Generation.md
-- AI Secure Coding Baseline (appsec-foundry/aiscb, CC BY 4.0; the "Reporting" rules are adapted and reworded from its rules REPORT-001 and ATTR-001): https://github.com/appsec-foundry/aiscb
+- AI Secure Coding Baseline (appsec-foundry/aiscb, CC BY 4.0, https://creativecommons.org/licenses/by/4.0/; the "Reporting" rules are adapted and reworded from its rules REPORT-001 and ATTR-001): https://github.com/appsec-foundry/aiscb

@@ -271,6 +271,10 @@ subject to human review.
 
 - DSOMM Agentic AI dimension: https://github.com/devsecopsmaturitymodel/DevSecOps-MaturityModel/blob/a87320ebc358ffc12e9bbde88ff31356f460747f/src/assets/YAML/default/model.yaml
 - OpenSSF Security-Focused Guide for AI Code Assistant Instructions: https://best.openssf.org/Security-Focused-Guide-for-AI-Code-Assistant-Instructions.html
+- AI Secure Coding Baseline (appsec-foundry/aiscb, CC BY 4.0; operating-mode,
+  confirmation, credential-initialisation and reporting rules adapted and
+  reworded, see the `Sources` sections of `general.md` and `verification.md`):
+  https://github.com/appsec-foundry/aiscb
 - Per-file sources are listed in each rule file's `Sources` section, including
   the license and modification note for adapted third-party material.
 

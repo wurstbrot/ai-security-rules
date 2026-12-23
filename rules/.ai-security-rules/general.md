@@ -178,7 +178,7 @@ keeps it, removal retires it in `catalog.json`.
 
 - OpenSSF Security-Focused Guide for AI Code Assistant Instructions: https://best.openssf.org/Security-Focused-Guide-for-AI-Code-Assistant-Instructions.html
 - DSOMM Agentic AI dimension, activity "Static load of security rules": https://github.com/devsecopsmaturitymodel/DevSecOps-MaturityModel/blob/a87320ebc358ffc12e9bbde88ff31356f460747f/src/assets/YAML/default/model.yaml
-- AI Secure Coding Baseline (appsec-foundry/aiscb, CC BY 4.0; the scope, operating-mode, proportionality, confirmation, re-check and credential-initialisation rules in "Scope and operating mode" and "Identity, authorization and secrets" are adapted and reworded from its core rules SCOPE-001, OM-001 to OM-006, MODULES-001 and SECRETS-001): https://github.com/appsec-foundry/aiscb
+- AI Secure Coding Baseline (appsec-foundry/aiscb, CC BY 4.0, https://creativecommons.org/licenses/by/4.0/; the scope, operating-mode, proportionality, confirmation, re-check and credential-initialisation rules in "Scope and operating mode" and "Identity, authorization and secrets" are adapted and reworded from its core rules SCOPE-001, OM-001 to OM-006, MODULES-001 and SECRETS-001): https://github.com/appsec-foundry/aiscb
 - OWASP Top 10 for LLM Applications 2025: https://genai.owasp.org/llm-top-10/
 - OWASP Top 10 for Agentic Applications 2026: https://genai.owasp.org/resource/owasp-top-10-for-agentic-applications/
 - Model Context Protocol, Security Best Practices: https://modelcontextprotocol.io/specification/2025-06-18/basic/security_best_practices
