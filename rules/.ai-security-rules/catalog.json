@@ -1,0 +1,140 @@
+{
+  "schema": 1,
+  "baseline_id": "reins-0.2.0",
+  "core": {
+    "path": ".ai-security-rules/general.md",
+    "topic": "GEN",
+    "max_bytes": 20480
+  },
+  "phases": {
+    "specify": [
+      ".ai-security-rules/threat-modeling.md",
+      ".ai-security-rules/architecture.md",
+      ".ai-security-rules/authorization.md"
+    ],
+    "plan": [
+      ".ai-security-rules/threat-modeling.md",
+      ".ai-security-rules/architecture.md",
+      ".ai-security-rules/authorization.md"
+    ],
+    "implement": [
+      ".ai-security-rules/general.md",
+      ".ai-security-rules/authorization.md",
+      ".ai-security-rules/opa.md"
+    ],
+    "review": [
+      ".ai-security-rules/verification.md"
+    ]
+  },
+  "modules": {
+    ".ai-security-rules/architecture.md": {
+      "topic": "ARCH",
+      "applies_when": "Planning a service or feature: authorization architecture, trust boundaries, transport protection, workflow phases.",
+      "triggers": [],
+      "requires": []
+    },
+    ".ai-security-rules/authorization.md": {
+      "topic": "AUTHZ",
+      "applies_when": "Protected application resources, access decisions, policy tables, IDOR and tenancy.",
+      "triggers": [],
+      "requires": []
+    },
+    ".ai-security-rules/cryptography.md": {
+      "topic": "CRYPTO",
+      "applies_when": "Encryption, hashing, signatures, key management, randomness, TLS parameters.",
+      "triggers": ["crypto", "encryption", "cipher", "hashing"],
+      "requires": []
+    },
+    ".ai-security-rules/opa.md": {
+      "topic": "OPA",
+      "applies_when": "Writing Rego policies or integrating an application with Open Policy Agent.",
+      "triggers": [],
+      "requires": [".ai-security-rules/authorization.md"]
+    },
+    ".ai-security-rules/supply-chain.md": {
+      "topic": "SUPPLY",
+      "applies_when": "Adding or updating a library dependency, container base image, action or external script.",
+      "triggers": ["dependency", "package", "container image"],
+      "requires": []
+    },
+    ".ai-security-rules/threat-modeling.md": {
+      "topic": "TM",
+      "applies_when": "Before implementing a feature: threat model artifact, protection requirement, abuse stories.",
+      "triggers": [],
+      "requires": []
+    },
+    ".ai-security-rules/verification.md": {
+      "topic": "VERIFY",
+      "applies_when": "Before presenting a generated change: checks, negative tests, reporting, untrusted context.",
+      "triggers": [],
+      "requires": []
+    },
+    ".ai-security-rules/web.md": {
+      "topic": "WEB",
+      "applies_when": "HTTP responses, endpoints, browser UI, cookies, sessions, OAuth2/OIDC, uploads, APIs.",
+      "triggers": ["http", "endpoint", "browser", "cookie", "web ui"],
+      "requires": []
+    },
+    ".ai-security-rules/iac.md": {
+      "topic": "IAC",
+      "applies_when": "Infrastructure as code, Kubernetes, Helm, service mesh, CI/CD pipelines.",
+      "triggers": ["kubernetes", "helm", "iac", "pipeline", "ci/cd"],
+      "requires": []
+    },
+    ".ai-security-rules/languages/python.md": {
+      "topic": "PY",
+      "applies_when": "Python code.",
+      "triggers": ["python"],
+      "requires": []
+    },
+    ".ai-security-rules/languages/java.md": {
+      "topic": "JAVA",
+      "applies_when": "Java code.",
+      "triggers": ["java"],
+      "requires": []
+    },
+    ".ai-security-rules/languages/javascript.md": {
+      "topic": "JS",
+      "applies_when": "JavaScript or TypeScript code, Node.js, npm.",
+      "triggers": ["javascript", "typescript", "node.js", "nodejs"],
+      "requires": []
+    },
+    ".ai-security-rules/frameworks/flask.md": {
+      "topic": "FLASK",
+      "applies_when": "Flask applications.",
+      "triggers": ["flask"],
+      "requires": [".ai-security-rules/languages/python.md"]
+    },
+    ".ai-security-rules/frameworks/angular.md": {
+      "topic": "ANGULAR",
+      "applies_when": "Angular applications.",
+      "triggers": ["angular"],
+      "requires": [".ai-security-rules/languages/javascript.md"]
+    },
+    ".ai-security-rules/frameworks/reactjs.md": {
+      "topic": "REACT",
+      "applies_when": "React applications.",
+      "triggers": ["react", "reactjs"],
+      "requires": [".ai-security-rules/languages/javascript.md"]
+    },
+    ".ai-security-rules/frameworks/spring-boot.md": {
+      "topic": "SPRING",
+      "applies_when": "Spring Boot applications.",
+      "triggers": ["spring boot", "spring-boot"],
+      "requires": [".ai-security-rules/languages/java.md"]
+    },
+    ".ai-security-rules/frameworks/docker.md": {
+      "topic": "DOCKER",
+      "applies_when": "Dockerfiles and Docker Compose files.",
+      "triggers": ["docker", "dockerfile", "compose"],
+      "requires": [".ai-security-rules/iac.md"]
+    },
+    ".ai-security-rules/frameworks/terraform.md": {
+      "topic": "TF",
+      "applies_when": "Terraform code.",
+      "triggers": ["terraform"],
+      "requires": [".ai-security-rules/iac.md"]
+    }
+  },
+  "retired_rule_ids": []
+}

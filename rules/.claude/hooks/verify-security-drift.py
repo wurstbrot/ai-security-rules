@@ -26,6 +26,9 @@ def project_root() -> Path:
 def protected_paths(root: Path) -> list[Path]:
     candidates = [root / name for name in TOP_LEVEL_FILES if (root / name).is_file()]
     candidates.extend((root / ".ai-security-rules").rglob("*.md"))
+    catalog = root / ".ai-security-rules" / "catalog.json"
+    if catalog.is_file():
+        candidates.append(catalog)
     candidates.extend((root / ".claude" / "hooks").glob("*.py"))
     settings = root / ".claude" / "settings.json"
     if settings.is_file():

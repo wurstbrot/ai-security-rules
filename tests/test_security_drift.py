@@ -23,6 +23,9 @@ class SecurityDriftTest(unittest.TestCase):
         (self.project / ".ai-security-rules" / "general.md").write_text(
             "rules\n", encoding="utf-8"
         )
+        (self.project / ".ai-security-rules" / "catalog.json").write_text(
+            '{"schema": 1}\n', encoding="utf-8"
+        )
         (self.project / ".claude" / "hooks" / "gate.py").write_text(
             "pass\n", encoding="utf-8"
         )
@@ -56,6 +59,14 @@ class SecurityDriftTest(unittest.TestCase):
         completed, report = self.run_and_parse()
         self.assertEqual(completed.returncode, 2)
         self.assertEqual(report["modified"], ["AGENTS.md"])
+
+    def test_modified_catalog_is_reported(self) -> None:
+        (self.project / ".ai-security-rules" / "catalog.json").write_text(
+            '{"schema": 2}\n', encoding="utf-8"
+        )
+        completed, report = self.run_and_parse()
+        self.assertEqual(completed.returncode, 2)
+        self.assertEqual(report["modified"], [".ai-security-rules/catalog.json"])
 
     def test_missing_file_is_reported(self) -> None:
         (self.project / "AGENTS.md").unlink()

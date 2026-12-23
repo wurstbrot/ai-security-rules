@@ -5,7 +5,7 @@ files, in addition to the general IaC rules in `.ai-security-rules/iac.md`.
 
 ## Non-root user (mandatory)
 
-- Every image defines a dedicated unprivileged user and runs as it - never
+- [reins-DOCKER-001] Every image defines a dedicated unprivileged user and runs as it - never
   leave the default root user:
 
   ```dockerfile
@@ -17,33 +17,33 @@ files, in addition to the general IaC rules in `.ai-security-rules/iac.md`.
   For distroless bases, use the `:nonroot` variant. Place `USER` before
   `ENTRYPOINT`/`CMD`; verify with the image config that the runtime UID is
   non-zero.
-- Grant write access only where the application needs it
+- [reins-DOCKER-002] Grant write access only where the application needs it
   (`COPY --chown=app:app`, dedicated volume paths); keep everything else
   root-owned and read-only.
-- Bind only unprivileged ports (> 1024) inside the container.
-- Do not install `sudo` or add setuid/setgid binaries; the container image
+- [reins-DOCKER-003] Bind only unprivileged ports (> 1024) inside the container.
+- [reins-DOCKER-004] Do not install `sudo` or add setuid/setgid binaries; the container image
   evaluation checks for them (`.ai-security-rules/supply-chain.md`).
 
 ## Image content
 
-- Base images selected per `.ai-security-rules/supply-chain.md` and MUST be
+- [reins-DOCKER-005] Base images selected per `.ai-security-rules/supply-chain.md` and MUST be
   pinned to a specific version tag (never a floating tag such as `latest`);
   prefer minimal/distroless.
-- Multi-stage builds: build tools stay in the builder stage; the final stage
+- [reins-DOCKER-006] Multi-stage builds: build tools stay in the builder stage; the final stage
   contains only the runtime artifacts.
-- Never put secrets in layers, `ENV`, `ARG` or build context; use BuildKit
+- [reins-DOCKER-007] Never put secrets in layers, `ENV`, `ARG` or build context; use BuildKit
   secret mounts (`RUN --mount=type=secret,...`) for build-time credentials
   and a `.dockerignore` that excludes `.env`, `.git` and key material.
-- Clean package caches in the same layer; define a `HEALTHCHECK`.
+- [reins-DOCKER-008] Clean package caches in the same layer; define a `HEALTHCHECK`.
 
 ## Runtime configuration (Compose/`docker run`)
 
-- `read_only: true` with explicit writable volumes/tmpfs where needed.
-- `cap_drop: [ALL]` and add back only required capabilities;
+- [reins-DOCKER-009] `read_only: true` with explicit writable volumes/tmpfs where needed.
+- [reins-DOCKER-010] `cap_drop: [ALL]` and add back only required capabilities;
   `security_opt: ["no-new-privileges:true"]`; never `privileged: true`.
-- Never mount the Docker socket (`/var/run/docker.sock`) into application
+- [reins-DOCKER-011] Never mount the Docker socket (`/var/run/docker.sock`) into application
   containers.
-- Set memory/CPU limits; do not use `network_mode: host` without an explicit
+- [reins-DOCKER-012] Set memory/CPU limits; do not use `network_mode: host` without an explicit
   user decision.
 
 # Sources
