@@ -1,10 +1,10 @@
 # General Security Principles
-Baseline-id: reins-0.2.0
+Baseline-id: oah-0.2.0
 
 Always follow the secure coding baseline in `.ai-security-rules/general.md` (read it before writing code).
 
 # Probe
-On the prompt `reins?` answer from context without reading files: the baseline id above, the path this file was loaded from, which `.ai-security-rules/` files are in context right now and which further ones `.ai-security-rules/catalog.json` lists. Mark unknown state as unknown; a catalog entry alone is not a loaded file.
+On the prompt `oah?` answer from context without reading files: the baseline id above, the path this file was loaded from, which `.ai-security-rules/` files are in context right now and which further ones `.ai-security-rules/catalog.json` lists. Mark unknown state as unknown; a catalog entry alone is not a loaded file.
 
 # Step Depending Security Rules
 Read the matching file from `.ai-security-rules/` when the step starts; load rule files on demand, not all at once. `.ai-security-rules/catalog.json` lists every rule file with the work it applies to, its prompt triggers and the files it `requires`; read a required file together with the file that names it. After context compaction, a resumed session or a scope change, re-determine the applicable files and reload the ones no longer in context.

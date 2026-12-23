@@ -14,8 +14,8 @@ import re
 import sys
 from pathlib import Path
 
-RULE_ID = re.compile(r"\[reins-([A-Z0-9]+)-(\d{3})\]")
-BULLET_ID = re.compile(r"^- \[reins-([A-Z0-9]+)-(\d{3})\] ")
+RULE_ID = re.compile(r"\[oah-([A-Z0-9]+)-(\d{3})\]")
+BULLET_ID = re.compile(r"^- \[oah-([A-Z0-9]+)-(\d{3})\] ")
 PATH_REFERENCE = re.compile(r"`(\.ai-security-rules/[^`\s]+\.md)`")
 BASELINE_LINE = re.compile(r"^Baseline-id:\s*(\S+)\s*$", re.MULTILINE)
 ALWAYS_LOADED = ("AGENTS.md", "CLAUDE.md")
@@ -96,7 +96,7 @@ def problems(repo_root: Path) -> list[str]:
             if match is None:
                 found.append(f"{relative}:{number}: rule bullet without identifier")
                 continue
-            identifier = f"reins-{match.group(1)}-{match.group(2)}"
+            identifier = f"oah-{match.group(1)}-{match.group(2)}"
             if topic is not None and match.group(1) != topic:
                 found.append(f"{relative}:{number}: {identifier} uses topic {match.group(1)}, file topic is {topic}")
             if identifier in retired:

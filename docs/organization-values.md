@@ -16,10 +16,10 @@ Nothing is moved yet; the rule text is authoritative.
 | Cryptographic mechanisms taken from **BSI TR-02102** | `cryptography.md`, "Authoritative reference" | language files |
 | Dependency checks with **OSV-SCALIBR** (preferred), **Scorecard** threshold 3.5, **7-day release cooldown** | `supply-chain.md`, "Libraries" | language files, `verification.md` |
 | Container image evaluation criteria (pagel.pro) and size thresholds | `supply-chain.md`, "Container images" | `frameworks/docker.md` |
-| Session idle timeout 30 minutes, absolute lifetime 24 hours | `web.md`, "Session lifecycle" (reins-WEB-059, reins-WEB-060) | - |
+| Session idle timeout 30 minutes, absolute lifetime 24 hours | `web.md`, "Session lifecycle" (oah-WEB-059, oah-WEB-060) | - |
 | Permissions-Policy baseline value with low-entropy client hints at `(self)` | `web.md`, "Permissions-Policy (baseline value)" | `docs/decisions/2026-12-permissions-policy-full-directive-list.md` |
 | Permissive frontend CSP as an accepted risk | `web.md`, "Content-Security-Policy" | - |
-| Threat modeling with **tm_skills** (`ctm`, `4qpytm`, `pytm`) where installed | `threat-modeling.md` (reins-TM-002) | `rules/AGENTS.md` |
+| Threat modeling with **tm_skills** (`ctm`, `4qpytm`, `pytm`) where installed | `threat-modeling.md` (oah-TM-002) | `rules/AGENTS.md` |
 | Phase commands `/speckit.*` recognized by the context hook | `rules/.claude/hooks/load-security-context.py` | - |
 | Secret scanning with **gitleaks**, SAST with Semgrep, Bandit, SpotBugs | `verification.md`, "Self-verification" | language files |
 
@@ -28,7 +28,7 @@ Nothing is moved yet; the rule text is authoritative.
 Following the overlay model of the AI Secure Coding Baseline (aiscb):
 
 - **Baseline**: portable rules with identifiers, versioned as
-  `reins-<version>`.
+  `oah-<version>`.
 - **Overlay**: a short always-loaded file with the organization's identity
   and the few rules that apply to every task. It may add rules or narrow a
   baseline rule by identifier; it may not relax one (`general.md`,

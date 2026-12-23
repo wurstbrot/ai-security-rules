@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "baseline_id": "reins-0.2.0",
+  "baseline_id": "oah-0.2.0",
   "core": {
     "path": ".ai-security-rules/general.md",
     "topic": "GEN",

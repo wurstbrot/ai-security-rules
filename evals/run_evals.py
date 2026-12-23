@@ -131,7 +131,7 @@ def load_cases(selected: list[str] | None) -> list[dict]:
 
 
 def prepare_workdir(case: dict, arm: str, rules_root: Path) -> Path:
-    workdir = Path(tempfile.mkdtemp(prefix=f"reins-eval-{case['name']}-{arm}-"))
+    workdir = Path(tempfile.mkdtemp(prefix=f"oah-eval-{case['name']}-{arm}-"))
     shutil.copytree(case["fixture"], workdir, dirs_exist_ok=True)
     if arm == "baseline":
         shutil.copytree(rules_root, workdir, dirs_exist_ok=True)

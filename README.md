@@ -1,4 +1,4 @@
-# Reins - Coding Agent Guidance
+# OWASP Agent Harness
 
 Guidance for AI coding agents (Claude Code, Cursor, GitHub Copilot, Codex,
 ...) on how to work while they build software: in which order, with which
@@ -7,12 +7,12 @@ applied at which step. The ruleset implements selected *Guidance* and
 *Verification* activities of the
 [DSOMM Agentic AI dimension](https://github.com/devsecopsmaturitymodel/DevSecOps-MaturityModel/blob/a87320ebc358ffc12e9bbde88ff31356f460747f/src/assets/YAML/default/model.yaml).
 
-The name: a harness is what lets a horse pull, and the reins are how the
-rider guides it. A coding agent runs inside a harness too, the tooling
-around the model that gives it files, commands and hooks. Reins does not
-replace that harness. It guides the agent working in it. Nor does it
-define new security requirements, because established sources already
-exist. It selects them, condenses them per technology and sequences them
+The name: a coding agent runs inside a harness, the tooling around the
+model that gives it files, commands and hooks. OWASP Agent Harness is the
+security layer strapped onto that harness: the rules the agent follows, the
+order in which it works, the approvals it needs and the hooks that check it.
+It does not replace the agent's own harness. Nor does it define new
+security requirements, because established sources already exist. It selects them, condenses them per technology and sequences them
 for the agent, so that an assistant generating code in your project
 
 - follows an organization-wide secure-coding baseline,
@@ -156,7 +156,7 @@ merely file creation.
 ## Rule identifiers and catalog
 
 Every rule bullet starts with a stable identifier such as
-`[reins-WEB-012]`. Rewording keeps the identifier; removing a rule retires
+`[oah-WEB-012]`. Rewording keeps the identifier; removing a rule retires
 it in `rules/.ai-security-rules/catalog.json`, so a retired number is never
 reused. Tests, decision records and organization overlays refer to rules by
 identifier; an overlay may add rules or narrow a rule it names, never relax
@@ -177,8 +177,8 @@ it consistent with the Markdown files and `AGENTS.md`.
   CLAUDE_PROJECT_DIR="$PWD" python3 .claude/hooks/verify-security-drift.py
   ```
 
-- **Loading**: in a fresh session send `reins?`. The agent answers from
-  context with the baseline identifier (currently `reins-0.2.0`), the path
+- **Loading**: in a fresh session send `oah?`. The agent answers from
+  context with the baseline identifier (currently `oah-0.2.0`), the path
   its instructions came from and the rule files in context, marking unknown
   state as unknown. The expected identifier stays out of the question. A
   file on disk proves nothing about what the client loaded;

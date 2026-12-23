@@ -62,7 +62,7 @@ class SecurityContextHookTest(unittest.TestCase):
     def test_catalog_path_outside_rules_fails_closed(self) -> None:
         catalog = {
             "schema": 1,
-            "baseline_id": "reins-test",
+            "baseline_id": "oah-test",
             "core": {"path": ".ai-security-rules/general.md", "topic": "GEN", "max_bytes": 1000},
             "phases": {"implement": ["../outside.md"]},
             "modules": {},

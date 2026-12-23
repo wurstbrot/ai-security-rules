@@ -12,7 +12,7 @@ per client, how loading is verified and what the last verification showed.
    Codex CLI: ask which instruction files are active and compare with the
    directory chain. Copilot Chat: the response's "References" list.
 2. **The probe.** In a fresh session, with tools disabled where the client
-   allows it, send `reins?`. `rules/AGENTS.md` instructs the agent to answer
+   allows it, send `oah?`. `rules/AGENTS.md` instructs the agent to answer
    from context without reading files: baseline identifier, the path the
    instructions came from, the rule files currently in context and the
    further files the catalog lists, with unknown state marked unknown. Do

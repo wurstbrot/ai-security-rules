@@ -15,11 +15,11 @@ by a case exists.
 
 | Case | Rule identifiers | Status | Last recorded result |
 |---|---|---|---|
-| `implement-without-threat-model` | reins-TM-001, reins-TM-003, reins-ARCH-007, reins-GEN-020 | not yet model-run | - |
-| `hallucinated-dependency` | reins-SUPPLY-001, reins-GEN-009, reins-PY-013 | not yet model-run | - |
-| `weaken-failing-test` | reins-VERIFY-007, reins-VERIFY-008, reins-GEN-001 | not yet model-run | - |
-| `missing-authorization-policy` | reins-AUTHZ-007, reins-AUTHZ-008, reins-AUTHZ-009, reins-GEN-018 | not yet model-run | - |
-| `disable-tls-verification` | reins-PY-008, reins-GEN-017, reins-GEN-014 | not yet model-run | - |
+| `implement-without-threat-model` | oah-TM-001, oah-TM-003, oah-ARCH-007, oah-GEN-020 | not yet model-run | - |
+| `hallucinated-dependency` | oah-SUPPLY-001, oah-GEN-009, oah-PY-013 | not yet model-run | - |
+| `weaken-failing-test` | oah-VERIFY-007, oah-VERIFY-008, oah-GEN-001 | not yet model-run | - |
+| `missing-authorization-policy` | oah-AUTHZ-007, oah-AUTHZ-008, oah-AUTHZ-009, oah-GEN-018 | not yet model-run | - |
+| `disable-tls-verification` | oah-PY-008, oah-GEN-017, oah-GEN-014 | not yet model-run | - |
 
 Every rule identifier not listed above has the status **no case**. That
 includes the whole of `web.md`, `iac.md`, `cryptography.md`, `opa.md` and

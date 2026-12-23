@@ -15,7 +15,7 @@ projects no way to tell which version they run. The specification is
 
 ## Decision
 
-- Every top-level rule bullet carries `[reins-<TOPIC>-NNN]`. Identifiers are
+- Every top-level rule bullet carries `[oah-<TOPIC>-NNN]`. Identifiers are
   stable: rewording keeps them, removal retires them in `catalog.json`.
   342 existing rules were numbered in file order; 12 rules were added.
 - `rules/.ai-security-rules/catalog.json` is the single description of the
@@ -29,7 +29,7 @@ projects no way to tell which version they run. The specification is
   evidence table. No model run has been recorded yet.
 - `general.md` gains "Scope and operating mode" and a credential-
   initialisation rule; `verification.md` gains "Reporting"; `AGENTS.md`
-  gains the baseline id, the `reins?` probe and the re-check rule. The
+  gains the baseline id, the `oah?` probe and the re-check rule. The
   adapted aiscb rules are attributed in the `Sources` sections.
 - The always-loaded budget is set to 20 KiB. The current total is about
   16.6 KB (`AGENTS.md`, `CLAUDE.md`, `general.md`). Lowering it means
@@ -40,7 +40,7 @@ projects no way to tell which version they run. The specification is
 - **Module for LLM features, agents and MCP servers built by the consuming
   project.** aiscb ships four such modules. This repository had
   `agent-authority.md`, deleted by the maintainer on 2026-10-10. Until a
-  new decision exists, `general.md` rule `reins-GEN-032` applies the
+  new decision exists, `general.md` rule `oah-GEN-032` applies the
   baseline to such features and points to the OWASP LLM Top 10, the OWASP
   Agentic Top 10 and the MCP security best practices.
 - **Blueprint layer.** Organization-specific values stay in the rule text
@@ -61,8 +61,8 @@ projects no way to tell which version they run. The specification is
   this).
 - `rules/.claude/hooks/verify-security-drift.py`: `catalog.json` added to
   the protected set.
-- New rules `reins-GEN-025` to `reins-GEN-033` and `reins-VERIFY-016` to
-  `reins-VERIFY-018`. None weakens an existing rule; `reins-GEN-029`
+- New rules `oah-GEN-025` to `oah-GEN-033` and `oah-VERIFY-016` to
+  `oah-VERIFY-018`. None weakens an existing rule; `oah-GEN-029`
   (proportionality) explicitly exempts `MUST` rules and required approvals.
 - `.security-rule-manifest.json` was already stale before this change
   (`web.md`, `security_artifacts.py`, `threat-model-gate.py`, `AGENTS.md`

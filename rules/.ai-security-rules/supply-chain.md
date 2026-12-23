@@ -5,30 +5,30 @@ selects a container base image.
 
 ## Libraries
 
-- [reins-SUPPLY-001] Verify every new dependency exists on the official registry (npm, PyPI,
+- [oah-SUPPLY-001] Verify every new dependency exists on the official registry (npm, PyPI,
   Maven Central, ...) and is the intended project: matching publisher, source
   repository, realistic age and download counts. LLM-suggested names are
   frequently hallucinated ("slopsquatting").
-- [reins-SUPPLY-002] Use OpenSSF Scorecard as one input when the canonical source repository is
+- [oah-SUPPLY-002] Use OpenSSF Scorecard as one input when the canonical source repository is
   supported. A score above 3.5 is a positive signal, not an approval or proof
   that the published package is safe. Check with `scorecard --repo=<url>` or the public API
   (`https://api.scorecard.dev/projects/github.com/<org>/<repo>`).
-- [reins-SUPPLY-003] If the score is 3.5 or below, no score exists, or package-to-repository
+- [oah-SUPPLY-003] If the score is 3.5 or below, no score exists, or package-to-repository
   identity cannot be established, perform enhanced review. Document why the
   dependency is needed, alternatives, publisher identity, known
   vulnerabilities, maintenance, provenance/signatures and compensating
   controls. High-risk or unresolved results require an explicit user decision.
-- [reins-SUPPLY-004] Prefer dependencies already used in the organization/project; pin exact
+- [oah-SUPPLY-004] Prefer dependencies already used in the organization/project; pin exact
   versions - no version ranges - and commit resolved lockfiles; keep the
   SBOM (CycloneDX/SPDX) up to date.
-- [reins-SUPPLY-005] State the purpose of every new dependency and why existing project or
+- [oah-SUPPLY-005] State the purpose of every new dependency and why existing project or
   platform functionality does not suffice when presenting the change. Do not
   add a dependency where the standard library or a few lines of
   non-security-sensitive first-party code are safer and sufficient; but
   never reimplement security-critical functionality (cryptography,
   authentication, authorization, protocol parsing, output encoding, HTML
   sanitization) just to avoid a dependency.
-- [reins-SUPPLY-006] Do not introduce deprecated, abandoned, end-of-life or pre-release
+- [oah-SUPPLY-006] Do not introduce deprecated, abandoned, end-of-life or pre-release
   packages into production code. Expect evidence of maintenance within the
   last twelve months (a release, a security fix or substantive maintainer
   activity); a mature project with rarer releases needs a documented
@@ -37,15 +37,15 @@ selects a container base image.
   registry deprecation flags, end-of-life status of the chosen major
   version and pre-release status are not covered by Scorecard and must be
   checked separately.
-- [reins-SUPPLY-007] Use the newest stable release of an actively supported major version that
+- [oah-SUPPLY-007] Use the newest stable release of an actively supported major version that
   has passed the release cooldown below, unless a documented compatibility
   constraint requires another supported major version.
-- [reins-SUPPLY-008] Assess the complete transitive dependency graph, not only the direct
+- [oah-SUPPLY-008] Assess the complete transitive dependency graph, not only the direct
   package. A small direct dependency that drags in a large, opaque,
   unmaintained or unvetted transitive tree is rejected in favour of a
   narrower alternative with a smaller tree, clear provenance and an active
   security response process.
-- [reins-SUPPLY-009] Dependency checks happen **at integration time** - in the same step in
+- [oah-SUPPLY-009] Dependency checks happen **at integration time** - in the same step in
   which a new or updated library is added, before the change is presented.
   **OSV-SCALIBR is the preferred tool but optional**: an agent may answer
   the same questions itself (registry metadata, OSV lookups). Either way,

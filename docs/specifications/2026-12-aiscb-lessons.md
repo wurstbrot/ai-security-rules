@@ -37,7 +37,7 @@ therefore **not** part of this change; it is recorded as an open decision.
 ### R1 Rule identifiers
 
 - Every top-level rule bullet in `rules/.ai-security-rules/**/*.md` starts
-  with an identifier `[reins-<TOPIC>-NNN]`. `TOPIC` is the file's topic
+  with an identifier `[oah-<TOPIC>-NNN]`. `TOPIC` is the file's topic
   code from the catalog; `NNN` is a three-digit number, unique per topic.
 - Rewording keeps the identifier. Splitting gives the new half a new
   identifier. Removing a rule retires its identifier permanently in the
@@ -121,8 +121,8 @@ the `Sources` sections (CC BY 4.0).
 
 ### R6 Baseline identifier and probe
 
-- `rules/AGENTS.md` and `general.md` carry `Baseline-id: reins-<version>`.
-- `rules/AGENTS.md` defines the probe: on the prompt `reins?` the agent
+- `rules/AGENTS.md` and `general.md` carry `Baseline-id: oah-<version>`.
+- `rules/AGENTS.md` defines the probe: on the prompt `oah?` the agent
   answers from context without reading files, naming baseline identifier,
   installation path, loaded rule files, and marking unknown state as
   unknown.

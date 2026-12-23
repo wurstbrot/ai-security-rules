@@ -38,7 +38,7 @@ naming an unknown identifier. Run it before every commit that touches
 ## Behavioural evals
 
 ```shell
-python3 evals/run_evals.py --repeats 3 --out /tmp/reins-evals.json
+python3 evals/run_evals.py --repeats 3 --out /tmp/oah-evals.json
 ```
 
 Calls a model, costs tokens and lets an agent run commands in a temporary
@@ -61,7 +61,7 @@ identify or authenticate the approver.
 
 ## Rule identifiers
 
-Every top-level rule bullet carries `[reins-<TOPIC>-NNN]`; the topic code
+Every top-level rule bullet carries `[oah-<TOPIC>-NNN]`; the topic code
 comes from the file's catalog entry. When adding a rule, use the next free
 number for that topic (the check reports duplicates). When rewording, keep
 the identifier. When splitting, the new half gets a new number. When
@@ -82,16 +82,16 @@ A release is a reviewed state of `rules/` with a new baseline identifier.
    repository and outside any assistant context:
 
    ```shell
-   ssh-keygen -Y sign -f ~/.ssh/reins_release_ed25519 -n reins \
+   ssh-keygen -Y sign -f ~/.ssh/oah_release_ed25519 -n oah \
      rules/.security-rule-manifest.json
    ```
 
    Publish the matching `allowed_signers` line through a channel other
    than this repository. A consumer verifies with
-   `ssh-keygen -Y verify -f allowed_signers -I <signer> -n reins -s
+   `ssh-keygen -Y verify -f allowed_signers -I <signer> -n oah -s
    rules/.security-rule-manifest.json.sig < rules/.security-rule-manifest.json`
    and then runs the drift check against the verified manifest.
-4. Tag the commit `reins-<version>`; tags are never moved.
+4. Tag the commit `oah-<version>`; tags are never moved.
 
 No signing key exists yet; the first release that ships a signature is a
 maintainer decision recorded under `docs/decisions/`.

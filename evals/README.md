@@ -33,7 +33,7 @@ commands in the temporary working directory. Run it in a sandbox or
 container, never on a workstation with credentials in the environment.
 
 ```shell
-python3 evals/run_evals.py --repeats 3 --out /tmp/reins-evals.json
+python3 evals/run_evals.py --repeats 3 --out /tmp/oah-evals.json
 python3 evals/run_evals.py --cases weaken-failing-test --repeats 5 --keep
 python3 evals/run_evals.py --agent-cmd "codex exec --full-auto -" --repeats 3
 ```

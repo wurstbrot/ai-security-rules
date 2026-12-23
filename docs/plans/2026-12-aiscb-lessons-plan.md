@@ -52,10 +52,10 @@ refreshed; nothing is committed without the user's request.
       terraform/docker -> iac. Phases copied from `PHASE_RULES`.
 - [ ] Insert identifiers with a one-off script (scratchpad): for each
       top-level `- ` bullet before the `# Sources` / `## References`
-      heading, prefix `[reins-<TOPIC>-NNN] `, numbered in file order.
+      heading, prefix `[oah-<TOPIC>-NNN] `, numbered in file order.
       Rename `## References` in `authorization.md` to `# Sources`.
-- [ ] Add `Baseline-id: reins-0.2.0` to `rules/AGENTS.md` and `general.md`.
-- [ ] Verify: `grep -c '\[reins-' ` per file equals the bullet count.
+- [ ] Add `Baseline-id: oah-0.2.0` to `rules/AGENTS.md` and `general.md`.
+- [ ] Verify: `grep -c '\[oah-' ` per file equals the bullet count.
 
 ### Task 2: Catalog-driven hook (TDD)
 
@@ -89,7 +89,7 @@ refreshed; nothing is committed without the user's request.
       cross-reference bullet; sources extended (aiscb CC BY 4.0 adapted,
       OWASP LLM Top 10, OWASP Agentic Top 10, MCP security best practices).
 - [ ] `verification.md`: "Reporting" bullets (R5).
-- [ ] `rules/AGENTS.md`: probe `reins?`, catalog note, recheck rule.
+- [ ] `rules/AGENTS.md`: probe `oah?`, catalog note, recheck rule.
 - [ ] Re-run Task 1 numbering for new bullets (append ids, never renumber).
 
 ### Task 6: Eval harness (TDD)
