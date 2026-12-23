@@ -1,15 +1,14 @@
-# Reins - Coding Agent Guidance
+# Secure Coding Agent Harness
 
-Guidance for AI coding agents (Claude Code, Cursor, GitHub Copilot, Codex,
+Guiding AI coding agents (Claude Code, Cursor, GitHub Copilot, Codex,
 ...) on how to work while they build software: in which order, with which
 recorded human approvals, and with which existing security requirements
 applied at which step. The ruleset implements selected *Guidance* and
 *Verification* activities of the
 [DSOMM Agentic AI dimension](https://github.com/devsecopsmaturitymodel/DevSecOps-MaturityModel/blob/a87320ebc358ffc12e9bbde88ff31356f460747f/src/assets/YAML/default/model.yaml).
 
-The name: a harness is what lets a horse pull, and the reins are how the
-rider guides it. A coding agent runs inside a harness too, the tooling
-around the model that gives it files, commands and hooks. Reins does not
+A coding agent runs inside a harness: the tooling
+around the model that gives it files, commands and hooks. This project does not
 replace that harness. It guides the agent working in it. Nor does it
 define new security requirements, because established sources already
 exist. It selects them, condenses them per technology and sequences them
