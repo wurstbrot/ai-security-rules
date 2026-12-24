@@ -14,8 +14,16 @@ python3 -m unittest discover -s tests -v
 
 They cover the phase-artifact write gate
 (`tests/test_threat_model_gate.py`), the security-context loader
-(`tests/test_security_context_hook.py`) and drift verification
-(`tests/test_security_drift.py`).
+(`tests/test_security_context_hook.py`), drift verification
+(`tests/test_security_drift.py`) and the container start script in
+`harness/docker/` (`tests/test_claude_pod.py`, uses a fake `podman`).
+
+To smoke-test the container image itself:
+
+```shell
+podman build -t localhost/claude-pod:dev -f harness/docker/Containerfile harness/docker
+podman run --rm localhost/claude-pod:dev bash -c 'claude --version && python3 --version && mise --version'
+```
 
 ## Refreshing the integrity baseline
 

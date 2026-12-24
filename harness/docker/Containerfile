@@ -1,0 +1,50 @@
+# Claude Code runtime image for claude-pod (see README.md in this folder).
+#
+# Version tags are pinned (docs/decisions/2026-10-container-image-pinning.md).
+# Bump them deliberately and review the change like any dependency update.
+FROM docker.io/library/node:26.15.1-trixie-slim
+
+LABEL org.opencontainers.image.title="claude-pod" \
+      org.opencontainers.image.description="Claude Code in a rootless container with per-project toolchains (mise)"
+
+ARG CLAUDE_CODE_VERSION=2.1.358
+ARG MISE_VERSION=v2026.12.16
+# From https://github.com/jdx/mise/releases/download/${MISE_VERSION}/SHASUMS256.txt
+ARG MISE_SHA256_X64=18b1203efc742337a38bac69d0ad0e083ac1209c1f0f5ba63d69cce79d5cc3c5
+ARG MISE_SHA256_ARM64=2080b1cbac90a3a6304233138ef5387229c03da188a063cc1aa3ff02b532ce2f
+ARG TARGETARCH
+
+# python3 is required: the ruleset's Claude Code hooks are Python scripts.
+RUN apt-get update \
+    && apt-get install -y --no-install-recommends \
+        ca-certificates curl git python3 jq less procps ripgrep \
+        tar gzip xz-utils unzip zip \
+    && rm -rf /var/lib/apt/lists/*
+
+# No curl|sh: pinned release binary, verified against its published checksum.
+RUN set -eu; \
+    case "${TARGETARCH:-amd64}" in \
+      amd64) arch=x64;   sum="${MISE_SHA256_X64}" ;; \
+      arm64) arch=arm64; sum="${MISE_SHA256_ARM64}" ;; \
+      *) echo "unsupported architecture: ${TARGETARCH}" >&2; exit 1 ;; \
+    esac; \
+    curl -fsSLo /usr/local/bin/mise \
+      "https://github.com/jdx/mise/releases/download/${MISE_VERSION}/mise-${MISE_VERSION}-linux-${arch}"; \
+    echo "${sum}  /usr/local/bin/mise" | sha256sum -c -; \
+    chmod 0755 /usr/local/bin/mise
+
+RUN npm install -g "@anthropic-ai/claude-code@${CLAUDE_CODE_VERSION}" \
+    && npm cache clean --force
+
+COPY --chmod=0755 entrypoint.sh /usr/local/bin/claude-pod-entrypoint
+
+# Non-root user "node" (uid/gid 1000) from the base image; no sudo, no setuid helpers.
+USER node
+RUN mkdir -p /home/node/.claude /home/node/.local/share/mise /home/node/.m2 /home/node/.npm
+
+ENV PATH="/home/node/.local/share/mise/shims:${PATH}" \
+    MISE_YES=1 \
+    DISABLE_AUTOUPDATER=1
+
+ENTRYPOINT ["/usr/local/bin/claude-pod-entrypoint"]
+CMD ["claude"]

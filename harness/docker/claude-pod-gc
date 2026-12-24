@@ -1,0 +1,29 @@
+#!/usr/bin/env bash
+# claude-pod-gc: list (or delete) claude-pod project state whose project folder
+# no longer exists.
+#
+#   claude-pod-gc            list stale state directories
+#   claude-pod-gc --delete   delete them after confirmation
+set -euo pipefail
+
+ROOT="${XDG_DATA_HOME:-$HOME/.local/share}/claude-pod/projects"
+[ -d "$ROOT" ] || exit 0
+
+stale=()
+for dir in "$ROOT"/*/; do
+  [ -f "$dir/origin" ] || continue
+  origin="$(head -n 1 "$dir/origin")"
+  if [ ! -d "$origin" ]; then
+    stale+=("${dir%/}")
+    printf '%s\t%s\n' "${dir%/}" "$origin"
+  fi
+done
+
+[ "${1:-}" = "--delete" ] || exit 0
+[ "${#stale[@]}" -gt 0 ] || exit 0
+
+read -r -p "Delete ${#stale[@]} state director(y/ies) incl. Claude sessions and memory? [y/N] " answer
+[ "$answer" = "y" ] || exit 0
+for dir in "${stale[@]}"; do
+  rm -rf -- "$dir"
+done
