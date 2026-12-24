@@ -118,6 +118,12 @@ changes to hooks, security instructions and CI configuration require independent
 human review. The marker is syntactic and cannot prove the approver's identity;
 CODEOWNERS/branch protection must enforce that identity.
 
+Optional container runtime: `harness/docker/` starts Claude Code in a
+rootless Podman container (`claude-pod`) with per-project Claude state, a
+one-time login and the files above mounted read-only, so the agent cannot
+change its own hooks or rules during a session. It is not part of `rules/`
+and is not copied into projects; see `harness/docker/README.md`.
+
 The hook rejects write-tool targets outside the canonical project root. This is
 an intentional fail-closed choice: use project-local scratch space or a
 separately controlled temporary-file mechanism instead of granting the hook a

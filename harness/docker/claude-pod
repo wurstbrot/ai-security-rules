@@ -1,0 +1,90 @@
+#!/usr/bin/env bash
+# claude-pod: start Claude Code for the current directory in a rootless Podman
+# container. See README.md in this folder.
+#
+#   claude-pod [claude arguments...]   start Claude Code
+#   claude-pod --shell                 open a bash shell in the same container setup
+#
+# Environment:
+#   CLAUDE_POD_IMAGE        image to run          (default: localhost/claude-pod:2.1.358)
+#   CLAUDE_POD_SECRET       podman secret name    (default: claude_oauth_token)
+#   CLAUDE_POD_NETWORK      podman --network value (default: podman's default)
+#   CLAUDE_POD_MEMORY       memory limit          (default: 8g)
+#   CLAUDE_POD_PODMAN       podman binary         (default: podman)
+#   XDG_DATA_HOME           state root is $XDG_DATA_HOME/claude-pod
+set -euo pipefail
+
+IMAGE="${CLAUDE_POD_IMAGE:-localhost/claude-pod:2.1.358}"
+SECRET="${CLAUDE_POD_SECRET:-claude_oauth_token}"
+PODMAN="${CLAUDE_POD_PODMAN:-podman}"
+ROOT="${XDG_DATA_HOME:-$HOME/.local/share}/claude-pod"
+CHOME=/home/node
+
+# Files and folders of the harness that the agent must not change in-session.
+PROTECTED=(.claude AGENTS.md CLAUDE.md .ai-security-rules .security-rule-manifest.json)
+
+die() { echo "claude-pod: $*" >&2; exit 1; }
+
+proj="$(pwd -P)"
+case "$proj" in
+  "$(cd "$HOME" && pwd -P)" | /) die "refusing to mount $proj; cd into a project first" ;;
+  *:*) die "project path must not contain ':' ($proj)" ;;
+esac
+
+hash="$(printf '%s' "$proj" | sha256sum | cut -c1-8)"
+slug="$(printf '%s' "${proj#/}" | tr -c 'A-Za-z0-9._' '-')-$hash"
+state="$ROOT/projects/$slug"
+target="/workdir$proj"
+
+mkdir -p "$state/claude" "$state/cache/m2" "$state/cache/npm" "$ROOT/shared"
+chmod 0700 "$ROOT" "$state"
+printf '%s\n' "$proj" > "$state/origin"
+[ -f "$state/claude/.claude.json" ] \
+  || printf '{"hasCompletedOnboarding":true}\n' > "$state/claude/.claude.json"
+
+cmd=(claude)
+if [ "${1:-}" = "--shell" ]; then
+  shift
+  cmd=(bash)
+fi
+
+args=(run --rm -i)
+[ -t 0 ] && [ -t 1 ] && args+=(-t)
+args+=(
+  --userns=keep-id:uid=1000,gid=1000
+  --cap-drop=ALL
+  --security-opt=no-new-privileges
+  --pids-limit=4096
+  --memory="${CLAUDE_POD_MEMORY:-8g}"
+  --hostname=claude-pod
+  -e "CLAUDE_CONFIG_DIR=$CHOME/.claude"
+  -v "$proj:$target"
+  -v "$state/claude:$CHOME/.claude"
+  -v "$state/cache/m2:$CHOME/.m2"
+  -v "$state/cache/npm:$CHOME/.npm"
+  -v "claude-pod-mise:$CHOME/.local/share/mise"
+  -w "$target"
+)
+[ -n "${CLAUDE_POD_NETWORK:-}" ] && args+=(--network="$CLAUDE_POD_NETWORK")
+
+# Log in once: long-lived token from `claude setup-token`, stored as a podman secret.
+if "$PODMAN" secret exists "$SECRET" >/dev/null 2>&1; then
+  args+=(--secret "$SECRET,type=env,target=CLAUDE_CODE_OAUTH_TOKEN")
+else
+  echo "claude-pod: podman secret '$SECRET' not found; you will have to /login in this project." >&2
+  echo "claude-pod: see README.md ('Log in once') to avoid that." >&2
+fi
+
+# User-level settings shared by all projects, read-only.
+for f in settings.json CLAUDE.md; do
+  [ -f "$ROOT/shared/$f" ] && args+=(-v "$ROOT/shared/$f:$CHOME/.claude/$f:ro")
+done
+
+# Harness read-only: the agent cannot change its hooks, settings, rules or manifest.
+for p in "${PROTECTED[@]}"; do
+  [ -e "$proj/$p" ] && args+=(-v "$proj/$p:$target/$p:ro")
+done
+
+[ -f "$HOME/.gitconfig" ] && args+=(-v "$HOME/.gitconfig:$CHOME/.gitconfig:ro")
+
+exec "$PODMAN" "${args[@]}" "$IMAGE" "${cmd[@]}" "$@"
